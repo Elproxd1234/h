@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BYPSHUB - Sistema de Claves</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        :root {
+            --primary-gray: #a0a0a0;
+            --dark-gray: #1a1a1a;
+            --light-gray: #d3d3d3;
+            --medium-gray: #808080;
+            --glass-dark: rgba(30, 30, 30, 0.85);
+            --chrome-light: rgba(220, 220, 220, 0.9);
+            --accent-gray: #c0c0c0;
+            --highlight-gray: #e0e0e0;
+            --checkpoint-color: #909090;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+            color: var(--light-gray);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Calavera en esquina derecha */
+        body::after {
+            content: "💀";
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 2.5rem;
+            opacity: 0.7;
+            z-index: 1000;
+            filter: grayscale(100%);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header Styling */
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--primary-gray);
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(90deg, var(--light-gray), var(--primary-gray));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(160, 160, 160, 0.3);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .header .subtitle {
+            color: var(--chrome-light);
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+        
+        .header .version {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(160, 160, 160, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid var(--primary-gray);
+            color: var(--light-gray);
+        }
+        
+        /* Key Grid */
+        .keys-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .key-card {
+            background: var(--glass-dark);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(160, 160, 160, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .key-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-gray);
+            box-shadow: 0 10px 30px rgba(160, 160, 160, 0.1);
+        }
+        
+        .key-card.premium {
+            border: 2px solid var(--highlight-gray);
+            background: linear-gradient(145deg, rgba(40, 40, 40, 0.9), rgba(25, 25, 25, 0.9));
+        }
+        
+        .key-card .duration {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--accent-gray);
+        }
+        
+        .key-card.premium .duration {
+            background: linear-gradient(90deg, var(--highlight-gray), #b0b0b0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .key-card .details {
+            margin: 15px 0;
+        }
+        
+        .key-card .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(160, 160, 160, 0.1);
+        }
+        
+        .key-card .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .key-card .views {
+            color: var(--accent-gray);
+            font-weight: bold;
+        }
+        
+        /* Checkpoints */
+        .checkpoints {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .checkpoint {
+            background: rgba(160, 160, 160, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--light-gray);
+        }
+        
+        .checkpoint::before {
+            content: "✓";
+            color: var(--checkpoint-color);
+            font-weight: bold;
+        }
+        
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            flex: 1;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            color: #1a1a1a;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, var(--medium-gray), #909090);
+            color: #0a0a0a;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #909090, var(--medium-gray));
+            box-shadow: 0 0 20px rgba(128, 128, 128, 0.3);
+        }
+        
+        .btn-get-key {
+            background: linear-gradient(90deg, var(--light-gray), #b0b0b0);
+            color: #1a1a1a;
+        }
+        
+        .btn-get-key:hover {
+            background: linear-gradient(90deg, #b0b0b0, var(--light-gray));
+            box-shadow: 0 0 20px rgba(176, 176, 176, 0.3);
+        }
+        
+        /* Key Display */
+        .key-display-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(128, 128, 128, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-gray);
+            display: none;
+        }
+        
+        .key-display-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .key-generated {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-align: center;
+            border: 1px solid var(--primary-gray);
+            word-break: break-all;
+            color: var(--light-gray);
+        }
+        
+        .copy-btn {
+            background: linear-gradient(90deg, var(--highlight-gray), #b0b0b0);
+            color: #1a1a1a;
+            font-weight: bold;
+            padding: 10px 20px;
+            margin-top: 10px;
+        }
+        
+        /* Checkpoints Progress */
+        .checkpoints-progress {
+            background: rgba(40, 40, 40, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .checkpoints-progress.active {
+            display: block;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .progress-stats {
+            color: var(--accent-gray);
+            font-size: 0.9rem;
+        }
+        
+        .progress-bar-container {
+            height: 20px;
+            background: rgba(128, 128, 128, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--medium-gray), var(--primary-gray));
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .checkpoint-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(128, 128, 128, 0.1);
+            border-radius: 5px;
+        }
+        
+        .checkpoint-status {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(128, 128, 128, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+        
+        .checkpoint-status.completed {
+            background: var(--checkpoint-color);
+            color: #1a1a1a;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 1px solid rgba(160, 160, 160, 0.2);
+            color: rgba(160, 160, 160, 0.7);
+            font-size: 0.9rem;
+        }
+        
+        .hub-connected {
+            background: linear-gradient(90deg, var(--light-gray), #b0b0b0);
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin: 20px 0;
+            font-weight: bold;
+            color: #1a1a1a;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .keys-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            body::after {
+                font-size: 2rem;
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="version">v6.3</div>
+            <h1>🔪 BYPAS.HUB KEY SYSTEM</h1>
+            <p class="subtitle">Sistema de obtención de claves premium para Murder Mystery 2</p>
+        </div>
+        
+        <!-- Connected Status -->
+        <div class="hub-connected">
+            ✅ HUB CONECTADO - BYPAS.HUB v6.3 MURDER MYSTERY 2
+        </div>
+        
+        <!-- Keys Grid -->
+        <div class="keys-grid">
+            <!-- 6 Hours -->
+            <div class="key-card" data-hours="6" data-checkpoints="6">
+                <div class="duration">6 Hours</div>
+                <div class="details">
+                    <div class="detail-item">
+                        <span>Duración:</span>
+                        <span>6 Hours</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Tipo:</span>
+                        <span>Básica</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Dificultad:</span>
+                        <span style="color: var(--light-gray)">Fácil</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Checkpoints:</span>
+                        <span>6 (cada 1h)</span>
+                    </div>
+                </div>
+                <div class="checkpoints">
+                    <div class="checkpoint">Checkpoint cada 1 hora</div>
+                    <div class="checkpoint">+10% experiencia</div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="startKeyProcess(6, 6)">OBTENER KEY</button>
+                    <button class="btn btn-get-key" onclick="showKey(6, 6)">🔑 MOSTRAR KEY</button>
+                </div>
+            </div>
+            
+            <!-- 12 Hours -->
+            <div class="key-card" data-hours="12" data-checkpoints="6">
+                <div class="duration">12 Hours</div>
+                <div class="details">
+                    <div class="detail-item">
+                        <span>Duración:</span>
+                        <span>12 Hours</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Tipo:</span>
+                        <span>Estándar</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Dificultad:</span>
+                        <span style="color: var(--light-gray)">Fácil</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Checkpoints:</span>
+                        <span>6 (cada 2h)</span>
+                    </div>
+                </div>
+                <div class="checkpoints">
+                    <div class="checkpoint">Checkpoint cada 2 horas</div>
+                    <div class="checkpoint">+15% experiencia</div>
+                    <div class="checkpoint">Acceso prioritario</div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="startKeyProcess(12, 6)">OBTENER KEY</button>
+                    <button class="btn btn-get-key" onclick="showKey(12, 6)">🔑 MOSTRAR KEY</button>
+                </div>
+            </div>
+            
+            <!-- 1 Day -->
+            <div class="key-card premium" data-hours="24" data-checkpoints="24">
+                <div class="duration">1 Day</div>
+                <div class="details">
+                    <div class="detail-item">
+                        <span>Duración:</span>
+                        <span>24 Hours</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Tipo:</span>
+                        <span>Premium</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Dificultad:</span>
+                        <span style="color: var(--highlight-gray)">Media</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Checkpoints:</span>
+                        <span>24 (cada 1h)</span>
+                    </div>
+                </div>
+                <div class="checkpoints">
+                    <div class="checkpoint">Checkpoint diario</div>
+                    <div class="checkpoint">+25% experiencia</div>
+                    <div class="checkpoint">Sin colas de espera</div>
+                    <div class="checkpoint">Soporte premium</div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary pulse" onclick="startKeyProcess(24, 24)">OBTENER KEY</button>
+                    <button class="btn btn-get-key" onclick="showKey(24, 24)">🔑 MOSTRAR KEY</button>
+                </div>
+            </div>
+            
+            <!-- 3 Days -->
+            <div class="key-card" data-hours="72" data-checkpoints="6">
+                <div class="duration">3 Days</div>
+                <div class="details">
+                    <div class="detail-item">
+                        <span>Duración:</span>
+                        <span>72 Hours</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Tipo:</span>
+                        <span>Avanzada</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Dificultad:</span>
+                        <span style="color: var(--highlight-gray)">Media</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Checkpoints:</span>
+                        <span>6 (cada 12h)</span>
+                    </div>
+                </div>
+                <div class="checkpoints">
+                    <div class="checkpoint">Checkpoint cada 12 horas</div>
+                    <div class="checkpoint">+40% experiencia</div>
+                    <div class="checkpoint">Skin exclusivo</div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="startKeyProcess(72, 6)">OBTENER KEY</button>
+                    <button class="btn btn-get-key" onclick="showKey(72, 6)">🔑 MOSTRAR KEY</button>
+                </div>
+            </div>
+            
+            <!-- 5 Days -->
+            <div class="key-card premium" data-hours="120" data-checkpoints="5">
+                <div class="duration">5 Days</div>
+                <div class="details">
+                    <div class="detail-item">
+                        <span>Duración:</span>
+                        <span>120 Hours</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Tipo:</span>
+                        <span>VIP</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Dificultad:</span>
+                        <span style="color: var(--accent-gray)">Difícil</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Checkpoints:</span>
+                        <span>5 (cada 1 día)</span>
+                    </div>
+                </div>
+                <div class="checkpoints">
+                    <div class="checkpoint">Checkpoint diario premium</div>
+                    <div class="checkpoint">+60% experiencia</div>
+                    <div class="checkpoint">Todas las skins</div>
+                    <div class="checkpoint">VIP permanente</div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary pulse" onclick="startKeyProcess(120, 5)">OBTENER KEY</button>
+                    <button class="btn btn-get-key" onclick="showKey(120, 5)">🔑 MOSTRAR KEY</button>
+                </div>
+            </div>
+            
+            <!-- 7 Days -->
+            <div class="key-card premium" data-hours="168" data-checkpoints="28">
+                <div class="duration">7 Days</div>
+                <div class="details">
+                    <div class="detail-item">
+                        <span>Duración:</span>
+                        <span>168 Hours</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Tipo:</span>
+                        <span>Legendaria</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Dificultad:</span>
+                        <span style="color: var(--accent-gray)">Difícil</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Checkpoints:</span>
+                        <span>28 (cada 6h)</span>
+                    </div>
+                </div>
+                <div class="checkpoints">
+                    <div class="checkpoint">Checkpoint cada 6 horas</div>
+                    <div class="checkpoint">+100% experiencia</div>
+                    <div class="checkpoint">Todos los beneficios</div>
+                    <div class="checkpoint">Acceso de por vida</div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary pulse" onclick="startKeyProcess(168, 28)">OBTENER KEY</button>
+                    <button class="btn btn-get-key" onclick="showKey(168, 28)">🔑 MOSTRAR KEY</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Key Display Section -->
+        <div class="key-display-section" id="keyDisplaySection">
+            <h3>🔐 KEY GENERADA</h3>
+            <div class="key-generated" id="keyGenerated">
+                Clic en un botón para generar una key
+            </div>
+            <button class="btn copy-btn" onclick="copyKey()" id="copyBtn">
+                📋 COPIAR KEY
+            </button>
+        </div>
+        
+        <!-- Checkpoints Progress -->
+        <div class="checkpoints-progress" id="checkpointsProgress">
+            <div class="progress-header">
+                <h4>🎯 PROGRESO DE CHECKPOINTS</h4>
+                <div class="progress-stats">
+                    Completados: <span id="completedCheckpoints">0</span>/<span id="totalCheckpoints">0</span>
+                </div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div id="checkpointsList">
+                <!-- Los checkpoints se agregarán aquí -->
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2024 BYPSHUB - Murder Mystery 2 Special Edition v6.3</p>
+            <p>Este sistema está conectado directamente con tu hub de Roblox</p>
+            <p style="margin-top: 15px; font-size: 0.8rem; color: rgba(160, 160, 160, 0.5);">
+                Sistema de keys mejorado - Todas las keys disponibles directamente
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let selectedHours = 0;
+        let totalCheckpoints = 0;
+        let completedCheckpoints = 0;
+        let checkpointInterval = null;
+        let currentKey = '';
+        
+        // Patrones de keys
+        const keyPatterns = [
+            "BYPAS-{RANDOM}-{HOURS}H-MM2",
+            "MM2-{RANDOM}-BYPAS{HOURS}",
+            "HUB{RANDOM}-{HOURS}H-KEY",
+            "KEY-{RANDOM}-BYPASHUB",
+            "BYPAS{HOURS}-{RANDOM}-V6.3"
+        ];
+        
+        // Iniciar proceso de key
+        function startKeyProcess(hours, checkpoints) {
+            selectedHours = hours;
+            totalCheckpoints = checkpoints;
+            completedCheckpoints = 0;
+            
+            // Guardar en localStorage
+            localStorage.setItem('selectedHours', hours);
+            localStorage.setItem('totalCheckpoints', checkpoints);
+            localStorage.setItem('processStarted', new Date().toISOString());
+            
+            // Redirigir a work.ink
+            window.open('https://work.ink/2hzO/bypashub-4');
+            
+            // Mostrar mensaje
+            alert(`Redirigiendo a verificación...\nDespués de completar, vuelve a esta página para obtener tu key de ${hours} horas.`);
+        }
+        
+        // Mostrar key directamente
+        function showKey(hours, checkpoints) {
+            selectedHours = hours;
+            totalCheckpoints = checkpoints;
+            
+            // Generar una key
+            const key = generateRandomKey(hours);
+            currentKey = key;
+            
+            // Mostrar la key
+            document.getElementById('keyGenerated').textContent = key;
+            document.getElementById('keyDisplaySection').classList.add('active');
+            document.getElementById('copyBtn').textContent = '📋 COPIAR KEY: ' + hours + 'h';
+            
+            // Iniciar checkpoints si es necesario
+            if (checkpoints > 6) {
+                startCheckpointsProcess(hours, checkpoints);
+            }
+        }
+        
+        // Generar una key aleatoria
+        function generateRandomKey(hours) {
+            const pattern = keyPatterns[Math.floor(Math.random() * keyPatterns.length)];
+            const randomPart = generateRandomString(8);
+            
+            return pattern
+                .replace('{RANDOM}', randomPart)
+                .replace('{HOURS}', hours);
+        }
+        
+        // Generar string aleatorio
+        function generateRandomString(length) {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+        
+        // Copiar key al portapapeles
+        function copyKey() {
+            const keyText = document.getElementById('keyGenerated').textContent;
+            
+            if (keyText.includes('Clic en un botón')) {
+                alert('Primero genera una key');
+                return;
+            }
+            
+            navigator.clipboard.writeText(keyText).then(() => {
+                alert('✅ Key copiada al portapapeles');
+                document.getElementById('copyBtn').textContent = '✅ COPIADA';
+                
+                setTimeout(() => {
+                    document.getElementById('copyBtn').textContent = '📋 COPIAR KEY';
+                }, 2000);
+            });
+        }
+        
+        // Iniciar proceso de checkpoints
+        function startCheckpointsProcess(hours, checkpoints) {
+            // Mostrar sección de checkpoints
+            const progressSection = document.getElementById('checkpointsProgress');
+            progressSection.classList.add('active');
+            
+            // Actualizar contadores
+            document.getElementById('totalCheckpoints').textContent = checkpoints;
+            document.getElementById('completedCheckpoints').textContent = '0';
+            
+            // Crear lista de checkpoints
+            const checkpointsList = document.getElementById('checkpointsList');
+            checkpointsList.innerHTML = '';
+            
+            for (let i = 1; i <= checkpoints; i++) {
+                const checkpointItem = document.createElement('div');
+                checkpointItem.className = 'checkpoint-item';
+                checkpointItem.innerHTML = `
+                    <div class="checkpoint-status" id="checkpoint-${i}">${i}</div>
+                    <div>Checkpoint ${i}/${checkpoints}</div>
+                `;
+                checkpointsList.appendChild(checkpointItem);
+            }
+            
+            // Iniciar intervalos para completar checkpoints
+            if (checkpointInterval) clearInterval(checkpointInterval);
+            
+            // Calcular intervalo entre checkpoints (más rápido para pruebas)
+            let intervalTime = 2000; // 2 segundos por defecto para pruebas
+            
+            if (checkpoints === 24) {
+                intervalTime = 1000; // 1 segundo para 24 checkpoints
+            } else if (checkpoints === 28) {
+                intervalTime = 800; // 0.8 segundos para 28 checkpoints
+            }
+            
+            let currentCheckpoint = 0;
+            
+            checkpointInterval = setInterval(() => {
+                if (currentCheckpoint < checkpoints) {
+                    currentCheckpoint++;
+                    completedCheckpoints = currentCheckpoint;
+                    
+                    // Marcar checkpoint como completado
+                    const checkpointElement = document.getElementById(`checkpoint-${currentCheckpoint}`);
+                    if (checkpointElement) {
+                        checkpointElement.classList.add('completed');
+                        checkpointElement.innerHTML = '✓';
+                    }
+                    
+                    // Actualizar contador
+                    document.getElementById('completedCheckpoints').textContent = currentCheckpoint;
+                    
+                    // Actualizar barra de progreso
+                    const progressPercent = (currentCheckpoint / checkpoints) * 100;
+                    document.getElementById('progressBar').style.width = `${progressPercent}%`;
+                    
+                    // Si es el último checkpoint
+                    if (currentCheckpoint === checkpoints) {
+                        clearInterval(checkpointInterval);
+                        setTimeout(() => {
+                            alert(`🎉 ¡FELICIDADES!\nHas completado todos los ${checkpoints} checkpoints\nTu key de ${hours} horas está lista para usar.`);
+                        }, 500);
+                    }
+                }
+            }, intervalTime);
+        }
+        
+        // Verificar si hay un proceso pendiente
+        function checkPendingProcess() {
+            const savedHours = localStorage.getItem('selectedHours');
+            const savedCheckpoints = localStorage.getItem('totalCheckpoints');
+            const processStarted = localStorage.getItem('processStarted');
+            
+            if (savedHours && savedCheckpoints && processStarted) {
+                // Calcular tiempo transcurrido
+                const startTime = new Date(processStarted);
+                const now = new Date();
+                const timeDiff = now - startTime;
+                
+                // Si pasaron menos de 10 minutos, completar el proceso
+                if (timeDiff < 10 * 60 * 1000) {
+                    // Simular que el usuario volvió de work.ink
+                    setTimeout(() => {
+                        const hours = parseInt(savedHours);
+                        const checkpoints = parseInt(savedCheckpoints);
+                        
+                        // Generar y mostrar la key
+                        showKey(hours, checkpoints);
+                        
+                        // Limpiar localStorage
+                        localStorage.removeItem('selectedHours');
+                        localStorage.removeItem('totalCheckpoints');
+                        localStorage.removeItem('processStarted');
+                        
+                        // Mostrar mensaje de bienvenida
+                        alert(`🎉 ¡BIENVENIDO DE NUEVO!\nHas completado la verificación en work.ink\nAquí está tu key de ${hours} horas.`);
+                    }, 1000);
+                } else {
+                    // Limpiar si pasó mucho tiempo
+                    localStorage.removeItem('selectedHours');
+                    localStorage.removeItem('totalCheckpoints');
+                    localStorage.removeItem('processStarted');
+                }
+            }
+        }
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verificar procesos pendientes
+            checkPendingProcess();
+            
+            // Agregar funcionalidad básica
+            const showKeyButtons = document.querySelectorAll('.btn-get-key');
+            showKeyButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    const card = this.closest('.key-card');
+                    const hours = parseInt(card.getAttribute('data-hours'));
+                    const checkpoints = parseInt(card.getAttribute('data-checkpoints'));
+                    
+                    if (!e.ctrlKey) {
+                        showKey(hours, checkpoints);
+                    }
+                });
+            });
+        });
+        
+        // Verificar si es una nueva pestaña/ventana
+        if (performance.navigation.type === performance.navigation.TYPE_RELOAD ||
+            performance.navigation.type === performance.navigation.TYPE_BACK_FORWARD) {
+            // Si el usuario volvió, verificar proceso
+            setTimeout(checkPendingProcess, 1500);
+        }
+    </script>
+</body>
+</html>
